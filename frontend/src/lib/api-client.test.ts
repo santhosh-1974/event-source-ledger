@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { apiClient } from './api-client';
 
+vi.mock('./config', () => ({ API_BASE_URL: '/api/v1' }));
+
 describe('customer profile API', () => {
   afterEach(() => {
     apiClient.setAuthToken(null);
@@ -32,6 +34,30 @@ describe('customer profile API', () => {
           Authorization: 'Bearer test-token',
         }),
       })
+    );
+  });
+});
+
+describe('Gateway health API', () => {
+  afterEach(() => {
+    apiClient.setAuthToken(null);
+    vi.unstubAllGlobals();
+  });
+
+  it('checks health at the same origin when the API base URL is relative', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: { get: () => 'application/json' },
+      json: async () => ({ status: 'UP' }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(apiClient.healthCheck()).resolves.toEqual({ status: 'UP' });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${window.location.origin}/health`,
+      expect.objectContaining({ headers: expect.any(Object) }),
     );
   });
 });

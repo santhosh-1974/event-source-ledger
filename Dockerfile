@@ -71,7 +71,8 @@ COPY --chown=node:node package.json package-lock.json ./
 COPY --chown=node:node migrations ./migrations
 COPY --chown=node:node docker/backend-entrypoint.sh /usr/local/bin/backend-entrypoint.sh
 
-RUN chmod +x /usr/local/bin/backend-entrypoint.sh \
+RUN sed -i 's/\r$//' /usr/local/bin/backend-entrypoint.sh \
+    && chmod +x /usr/local/bin/backend-entrypoint.sh \
     && mkdir -p /app/logs \
     && chown -R node:node /app
 

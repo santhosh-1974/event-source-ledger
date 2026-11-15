@@ -357,7 +357,8 @@ class ApiClient {
   }
 
   async healthCheck(): Promise<{ status: string }> {
-    return this.request(`${apiOrigin(this.baseUrl)}/health`, {}, { skipAuthRedirect: true });
+    const origin = apiOrigin(this.baseUrl) || window.location.origin;
+    return this.request(`${origin}/health`, {}, { skipAuthRedirect: true });
   }
 }
 
