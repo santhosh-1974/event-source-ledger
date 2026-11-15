@@ -2,7 +2,7 @@
 
 This is the working, phased plan for evolving Event-Sourced Ledger toward the
 NexusBank product vision. Phase status reflects the repository and validation
-available on **2026-11-13**; update it when work lands. The current system and
+available on **2026-11-15**; update it when work lands. The current system and
 the proposed target are distinguished in [architecture.md](./architecture.md).
 
 ## Principles and release gates
@@ -21,20 +21,20 @@ the proposed target are distinguished in [architecture.md](./architecture.md).
 
 ## Phase summary
 
-| Phase | Deliverable                               | Status                                                                                                                                                                                                                                                                                                                                                             |
-| ----- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1     | Architecture audit and design             | **Complete** — current/target architecture and this roadmap documented; some product decisions remain open.                                                                                                                                                                                                                                                        |
-| 2     | Stabilize frontend/backend integration    | **Complete locally** — automated Gateway integration and full browser-to-nginx-to-Gateway smoke journey passed against Compose on 2026-11-15, including auth, account creation, deposit, withdrawal, transfer, balances, and history.                                                                                                                              |
-| 3     | Complete Identity Service extraction      | **Complete** — Identity is the sole Gateway auth route, owns credential storage, and has a reversible legacy-data migration; service builds, integration tests, and a migration rehearsal passed locally.                                                                                                                                                          |
-| 4     | Extract Customer Service                  | **Complete** — Customer Service owns profile reads/writes; Banking and Identity use its versioned internal contract. Migration rollback/reapply preserved rows and foreign keys; integration tests and service/container builds pass.                                                                                                                              |
-| 5     | Establish Banking Core boundary           | **Complete** — Gateway forwards only the versioned Banking resources; OpenAPI, authorization/error contracts, and end-to-end Gateway tests cover account and financial flows. Existing atomic ledger, idempotency, ownership, and concurrency semantics remain unchanged.                                                                                          |
-| 6     | Transactional Outbox and SQS              | **Complete (locally validated; AWS deployment remains in Phase 11)**                                                                                                                                                                                                                                                                                               |
-| 7     | Notification Service and SES              | **Complete locally; backend tests, service builds, Compose configuration, Terraform validation, and full-stack container startup pass. AWS deployment remains in Phase 11.**                                                                                                                                                                                       |
-| 8     | Advanced banking operations and reporting | **Complete locally** — beneficiary validation, scheduled transfers, retry rules, and statements are implemented and verified against the source ledger.                                                                                                                                                                                                            |
-| 9     | Professional banking frontend             | **Complete locally** — dashboard, payments, statements, notifications, security, and profile views are now wired into the authenticated banking frontend.                                                                                                                                                                                                          |
-| 10    | Containerization and CI/CD                | **Implemented locally; hosted workflow verification pending** — CI covers backend, Identity, Customer, Notification, Gateway, and frontend builds/tests; dependent jobs scan six app images and publish immutable GHCR tags on mainline pushes only after tests pass. Production runtime/deploy policy is documented; AWS ECR and live deployment remain Phase 11. |
-| 11    | AWS deployment                            | **Not started**                                                                                                                                                                                                                                                                                                                                                    |
-| 12    | Monitoring, security, and performance     | **Not started**                                                                                                                                                                                                                                                                                                                                                    |
+| Phase | Deliverable                               | Status                                                                                                                                                                                                                                                                                                                                    |
+| ----- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | Architecture audit and design             | **Complete** — current/target architecture and this roadmap documented; some product decisions remain open.                                                                                                                                                                                                                               |
+| 2     | Stabilize frontend/backend integration    | **Complete locally** — automated Gateway integration and full browser-to-nginx-to-Gateway smoke journey passed against Compose on 2026-11-15, including auth, account creation, deposit, withdrawal, transfer, balances, and history.                                                                                                     |
+| 3     | Complete Identity Service extraction      | **Complete** — Identity is the sole Gateway auth route, owns credential storage, and has a reversible legacy-data migration; service builds, integration tests, and a migration rehearsal passed locally.                                                                                                                                 |
+| 4     | Extract Customer Service                  | **Complete** — Customer Service owns profile reads/writes; Banking and Identity use its versioned internal contract. Migration rollback/reapply preserved rows and foreign keys; integration tests and service/container builds pass.                                                                                                     |
+| 5     | Establish Banking Core boundary           | **Complete** — Gateway forwards only the versioned Banking resources; OpenAPI, authorization/error contracts, and end-to-end Gateway tests cover account and financial flows. Existing atomic ledger, idempotency, ownership, and concurrency semantics remain unchanged.                                                                 |
+| 6     | Transactional Outbox and SQS              | **Complete (locally validated; AWS deployment remains in Phase 11)**                                                                                                                                                                                                                                                                      |
+| 7     | Notification Service and SES              | **Complete locally; backend tests, service builds, Compose configuration, Terraform validation, and full-stack container startup pass. AWS deployment remains in Phase 11.**                                                                                                                                                              |
+| 8     | Advanced banking operations and reporting | **Complete locally** — beneficiary validation, scheduled transfers, retry rules, and statements are implemented and verified against the source ledger.                                                                                                                                                                                   |
+| 9     | Professional banking frontend             | **Complete locally** — dashboard, payments, statements, notifications, security, and profile views are now wired into the authenticated banking frontend.                                                                                                                                                                                 |
+| 10    | Containerization and CI/CD                | **Complete** — local Compose/browser verification passed; hosted Actions run [#31](https://github.com/santhosh-1974/event-source-ledger/actions/runs/43745907557) passed all checks and scanned/published all six SHA-tagged images to GHCR. Production runtime/deploy policy is documented; AWS ECR and live deployment remain Phase 11. |
+| 11    | AWS deployment                            | **Not started**                                                                                                                                                                                                                                                                                                                           |
+| 12    | Monitoring, security, and performance     | **Not started**                                                                                                                                                                                                                                                                                                                           |
 
 Phases may overlap where practical. In particular, local containerization has
 already been delivered ahead of several application phases; it does not mean
@@ -356,7 +356,7 @@ build plus Vitest suite pass in this environment.
 
 ## Phase 10 — Containerization and CI/CD
 
-**Status: Implemented locally; hosted workflow verification pending**
+**Status: Complete**
 
 ### Already delivered
 
@@ -373,13 +373,15 @@ build plus Vitest suite pass in this environment.
 - Dependent pull-request/mainline jobs build and scan six application images,
   and publish immutable SHA plus mainline tags to GHCR only after the full
   test/build job passes the vulnerability gate.
+- Hosted Actions run [#31](https://github.com/santhosh-1974/event-source-ledger/actions/runs/43745907557)
+  passed backend and frontend checks and all six image build, vulnerability
+  scan, and GHCR publish jobs. Runtime image vulnerabilities found by the
+  initial scan were remediated before this successful run.
 - Deployment and rollback requirements are documented in
   [deployment-operations.md](./deployment-operations.md).
 
-### Remaining work
+### Phase 11 follow-on work
 
-- Confirm the hosted GitHub Actions workflows pass on the pushed commit and
-  verify the GHCR images are available.
 - Apply production-specific resource limits, secrets, networking, and
   deployment automation in the Phase 11 target environment.
 - Publish to AWS ECR when Phase 11 infrastructure and OIDC role are configured.
@@ -387,6 +389,8 @@ build plus Vitest suite pass in this environment.
 ### Exit criteria
 
 - CI builds and tests every service and reliably builds images.
+- Hosted CI passes, vulnerability gates pass for all six images, and immutable
+  commit tags are published to GHCR.
 - Secrets are injected at runtime; no `.env`, `node_modules`, or credentials
   enter image layers.
 - Deployment can be rolled back safely and does not remove persistent data.
