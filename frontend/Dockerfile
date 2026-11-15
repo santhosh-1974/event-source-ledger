@@ -34,6 +34,8 @@ RUN npm run build
 # ---------------------------------------------------------------------------
 FROM nginx:1.30-alpine AS runtime
 
+RUN apk upgrade --no-cache libxslt
+
 # Full server config replaces the default: it listens on 5173 (an unprivileged
 # port) and keeps all writable state under /tmp, so the master process can run
 # as `nginx` instead of root.

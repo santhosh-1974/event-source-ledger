@@ -51,7 +51,10 @@ FROM node:22-bookworm-slim AS runtime
 # zombie processes when the server is stopped.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends dumb-init \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+        /usr/local/lib/node_modules/npm \
+        /usr/local/bin/npm \
+        /usr/local/bin/npx
 
 WORKDIR /app
 

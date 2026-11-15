@@ -17,6 +17,8 @@ ghcr.io/<owner>/<repository>:<service>-<commit-sha>
 ghcr.io/<owner>/<repository>:<service>-latest
 ```
 
+Node service runtime images omit the npm CLI; it is only needed in build stages.
+The frontend runtime refreshes its Alpine `libxslt` package during image build.
 Deployments must pin the immutable commit tag, not `latest`. GitHub Actions
 uses the repository-provided `GITHUB_TOKEN`; no long-lived registry password is
 required. AWS ECR provisioning and promotion are Phase 11 work.
