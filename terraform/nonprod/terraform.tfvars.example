@@ -1,0 +1,6 @@
+aws_region                = "us-east-1"
+environment_name          = "dev"
+github_repository         = "santhosh-1974/event-source-ledger"
+github_oidc_provider_arn  = "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"
+budget_alert_email        = "replace-with-your-email@example.com"
+monthly_budget_usd        = 20

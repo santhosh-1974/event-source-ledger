@@ -397,10 +397,15 @@ build plus Vitest suite pass in this environment.
 
 ## Phase 11 — AWS deployment
 
-**Status: Not started**
+**Status: In progress — preparation only; no AWS resources provisioned**
 
 ### Work
 
+- A non-production Terraform foundation is prepared for immutable ECR
+  repositories, push scanning, a `main`-branch GitHub OIDC image-publisher
+  role, and tagged monthly budget alerts. It intentionally does not deploy
+  application infrastructure or incur AWS resource charges until reviewed and
+  explicitly approved. See [terraform/nonprod/README.md](../terraform/nonprod/README.md).
 - Provision infrastructure as code for networking, ECS Fargate, ECR, ALB,
   RDS, SQS/DLQ, SES, S3/CloudFront, DNS/TLS, Secrets Manager, and monitoring.
 - Use private subnets/security groups for backend and database access where
